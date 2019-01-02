@@ -1,1 +1,1 @@
-See user manual
+See [User manual](https://github.com/dbpedia/databus-maven-plugin/wiki/User-Manual-v1.3)

@@ -6,17 +6,17 @@ Version 1.3 is the first stable version of the Maven Databus Plugin usable to pu
 3. How do I join the development team? - The [README](https://github.com/dbpedia/databus-maven-plugin contains a slack channel and tons of technical information.
 
 # Prerequisites
-## Install Maven higher than 3.3.9
+## 1. Install Maven higher than 3.3.9
 * Note that any version higher than 3.0 should work, but we tested it with 3.3.9
 * Ubuntu `sudo apt-get install maven`
 * [Windows installation](https://www.google.com/search?q=maven+windows+install)
 
 Check with `mvn --version`
 
-## Create a WebID and a PKCS12 (`.pfx`) file 
+## 2. Create a WebID and a PKCS12 (`.pfx`) file 
 The WebID tutorial is here: https://github.com/dbpedia/webid#webid
 
-## (Recommended) Create a DBpedia Account
+## 3. (Recommended) Create a DBpedia Account
 https://github.com/dbpedia/accounts
 
 

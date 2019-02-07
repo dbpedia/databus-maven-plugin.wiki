@@ -1,4 +1,4 @@
-** The manual is currently being written **
+**The manual is currently being written**
 
 Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets in the same way as DBpedia. 
 

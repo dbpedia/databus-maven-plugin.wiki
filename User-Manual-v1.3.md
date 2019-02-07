@@ -1,27 +1,90 @@
-** The manual is currently being written **
 
-Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets in the same way as DBpedia. 
+
+
+# About
+Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets on the Databus in the same way as DBpedia. 
+**NOTE** Current status is: We already used version 1.3-SNAPSHOT to publish lots of files on the Databus. We consider the tool usable and in beta. The steps missing are: 1. more testing, 2. better docu (this) 3. pushing version 1.3 to Maven Central
 
 # Overview
 
+We 
+
+
+
 
 # FAQ
-1. Do I need to learn Maven? - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI
+1. Do I need to learn Maven? - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI like it were any other software that you configure and then execut.
 2. I encountered a problem / I am stuck - There is a troubleshooting guide at the end of the [README](https://github.com/dbpedia/databus-maven-plugin#troubleshooting), if you think it is a technical problem, please use the [issue tracker](https://github.com/dbpedia/databus-maven-plugin/issues). 
-3. How do I join the development team? - The [README](https://github.com/dbpedia/databus-maven-plugin contains a slack channel and tons of technical information.
+3. How do I join the development team? - The [README](https://github.com/dbpedia/databus-maven-plugin) contains a slack channel and tons of technical information.
+4. How is all that data hosted? The Databus SPARQL API indexes the generated metadata only, which is quite small. The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
+5. Is it secure? Below is a section on security. If questions remain, please create an issue. 
+ 
 
-# Prerequisites
-## 1. Install Maven higher than 3.3.9
+
+# Databus Operations
+The Databus solves fundamental problems of data management in a decentralised network. Each release is a workflow step in a global network consisting of Retrieve-Transform-Release. Data is loaded based on the Databus metadata, transformed and re-published. The best example is DBpedia itself, where we 
+* **load** from https://dumps.wikimedia.org/
+* **transform** with https://github.com/dbpedia/extraction-framework/  
+* **release** on http://downloads.dbpedia.org/repo/lts/ or better http://databus.dbpedia.org/dbpedia/ 
+
+So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or on a smaller level a co-worker. 
+
+## Operation Load
+The website https://databus.dbpedia.org aggregates all metadata in a SPARQL API.
+Metadata means documentation, structure and download links to the files of each dataset. For each dataset, the website displays a SPARQL query to query the download links for loading. 
+Note that the loading step might also be non-databus (e.g. a local database dump) or orginally created data like a manual created excel table or a sensor. 
+
+## Operation Transform
+Transform is a generic operation and labels the steps you do with your data. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The transform operation `derives` a new dataset from other data. The transformation can also be a simple copy under another authority, which is called re-release.
+
+## Operation Release (Package & Deploy)
+The main purpose of the Databus Maven Plugin. Data has been loaded and processed and is now available in files again. These files are made accessible and automatically retrievable by Databus metadata. 
+
+## Upstream commits
+Unlike Git the databus does not (yet) support upstream commits. The main reason, why it doesn't support it, is that data is fundamentally different from the current things managed in Git. For software it would be strange to say that the python port of a java application is a fork. For data a CSV to JSON or RDF conversion is the usual process. Furthermore, there are scalability issues on merge. While code can be merged in a relative proportional time, merging large datasets is infeasible. Note that ontologies and schematas like SHACL or DTD are very well manageable in Git, but should also be released additionally on the Databus.  
+**So instead of upstream commits, we would like to stress the importance of [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) **
+People and organisations will publish their metadata into the Databus SPARQL API and one important aspect they would like to know is **Who did something with my data?**. This question can be easily answered, if provenance is given, which is the **current form of commiting upstream**. This way the original data source will be notified of derivative work and can take action to integrate. 
+
+
+# Dataset Structure
+Databus uses a mix of several concepts that have proven successfull:
+* Maven's `group`, `artifact`, `version` structure, compare [this library](https://mvnrepository.com/artifact/org.apache.commons/commons-compress) with [this dataset](https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased)
+* prepended by `publisher`, compare http://github.com/dbpedia/ with databus.dbpedia.org/dbpedia/ as it is much more important who exactly published the data.
+* purl.org: URIs and servers break. Currently we allow to overwrite existing release metadata, thus adjusting the download links. URIs like https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased/2018.12.01 will stay stable no matter how much underlying files are moved around
+
+
+# Authentication and Security 
+Both are very tight and based on established systems.
+The Maven Plugin uses client certificate (.X509) authentification to establish HTTPS and private key signatures of the data files and metadata.
+
+Publishers are required to keep their own private key/.X509 bundle, which they use to:
+1. Sign the datafiles
+2. Sign the metadata file
+3. establish the HTTPS connection
+4. log into databus.dbpedia.org (not implemented yet)
+
+**Private keys are like passwords. The publisher is responsible for due diligence (don't loose, don't share)**
+
+In addition, publishers are required to publish their public key on their servers as a WebID such as http://webid.dbpedia.org/webid.ttl#this .
+Clients can verify the signature of files against the publisher's public key.    
+ 
+
+# The hard part
+
+# The easy part
+
+## Prerequisites
+### 1. Install Maven higher than 3.3.9
 * Note that any version higher than 3.0 should work, but we tested it with 3.3.9
 * Ubuntu `sudo apt-get install maven`
 * [Windows installation](https://www.google.com/search?q=maven+windows+install)
 
 Check with `mvn --version`
 
-## 2. Create a WebID and a PKCS12 (`.pfx`) file 
+### 2. Create a WebID and a PKCS12 (`.pfx`) file 
 The WebID tutorial is here: https://github.com/dbpedia/webid#webid
 
-## 3. Create a DBpedia Databus Account
+### 3. Create a DBpedia Databus Account
 https://github.com/dbpedia/accounts
 
 # Security setup
@@ -111,6 +174,7 @@ It is highly recommended that you use the pattern `YYYY.MM.DD` as version
 If you deviate from this, please make sure that version numbers are aplhabetically sortable, i.e. 
 `1.10` is smaller than `1.2`, so you need to use `01.10` and `01.02` 
 
+in bash `date +'%Y.%m.%d'`
 
 Setting the version programatically (will change version in all pom.xmls):
 `mvn versions:set -DnewVersion=2018.08.15`

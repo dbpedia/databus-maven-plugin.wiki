@@ -23,8 +23,9 @@ We
 
 # Databus Operations
 The Databus solves fundamental problems of data management in a decentralised network. Each release is a workflow step in a global network consisting of Retrieve-Transform-Release. Data is loaded based on the Databus metadata, transformed and re-published. The best example is DBpedia itself, where we 
+
 * **load** from https://dumps.wikimedia.org/
-* **transform** with https://github.com/dbpedia/extraction-framework/  
+* **derive** with https://github.com/dbpedia/extraction-framework/  
 * **release** on http://downloads.dbpedia.org/repo/lts/ or better http://databus.dbpedia.org/dbpedia/ 
 
 So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or on a smaller level a co-worker. 
@@ -34,8 +35,8 @@ The website https://databus.dbpedia.org aggregates all metadata in a SPARQL API.
 Metadata means documentation, structure and download links to the files of each dataset. For each dataset, the website displays a SPARQL query to query the download links for loading. 
 Note that the loading step might also be non-databus (e.g. a local database dump) or orginally created data like a manual created excel table or a sensor. 
 
-## Operation Transform
-Transform is a generic operation and labels the steps you do with your data. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The transform operation `derives` a new dataset from other data. The transformation can also be a simple copy under another authority, which is called re-release.
+## Operation Derive
+Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release.
 
 ## Operation Release (Package & Deploy)
 The main purpose of the Databus Maven Plugin. Data has been loaded and processed and is now available in files again. These files are made accessible and automatically retrievable by Databus metadata. 
@@ -67,6 +68,7 @@ Publishers are required to keep their own private key/.X509 bundle, which they u
 
 In addition, publishers are required to publish their public key on their servers as a WebID such as http://webid.dbpedia.org/webid.ttl#this .
 Clients can verify the signature of files against the publisher's public key.    
+ 
  
 
 # The hard part

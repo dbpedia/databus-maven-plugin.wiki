@@ -89,11 +89,37 @@ SELECT DISTINCT ?file ?publisher ?publickey ?signature WHERE {
         ?distribution dataid:signature ?signature . 
 }
 ```
- 
+## So how secure is it, really?
+The correct answer is: As secure as data publishers make it. The databus fits very well into existing web structure and therefore all security methods that are available can be applied. The main purpose of the Databus is to make discovery very easy and allow methods for verification. 
 
-# The hard part
+We recommend using at least `https` to publish files on the server, so the connection is secure. If files are not supposed to be open data, (Basic HTTP Authentication)[https://en.wikipedia.org/wiki/Basic_access_authentication] or access tokens can be applied. If the databus is deployed inside an organisation, external access can be blocked.
 
-# The easy part
+
+# Implementing the methodology - A practical guide
+The Databus prescribes a minimal structure to bring order into datasets, beyond this the decisions on how to use it, stay with the publisher. Below is a set of decisions that need to be taken
+
+## Dataset structure?
+
+## Which formats?
+Guideline: **The publisher should not be burdened with providing additional formats**   
+
+
+A dedicated download client has not been written yet, but isomorphic derivations of the data can be done during download. We distinguish between `format - and compression variants`. A simple example how to `download as` NTriples/bzip2 as RDFXML/GZip: 
+
+```
+FILES=`curl "https://databus.dbpedia.org/repo/sparql?default-graph-uri=&query=PREFIX+dataid%3A+%3Chttp%3A%2F%2Fdataid.dbpedia.org%2Fns%2Fcore%23%3E%0D%0APREFIX+dct%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Fterms%2F%3E%0D%0APREFIX+dcat%3A++%3Chttp%3A%2F%2Fwww.w3.org%2Fns%2Fdcat%23%3E%0D%0A%0D%0A%23+Get+all+files%0D%0ASELECT+DISTINCT+%3Ffile+WHERE+%7B%0D%0A%09%3Fdataset+dataid%3Aartifact+%3Chttps%3A%2F%2Fdatabus.dbpedia.org%2Fdbpedia%2Fmappings%2Fgeo-coordinates-mappingbased%3E+.%0D%0A%09%3Fdataset+dcat%3Adistribution+%3Fdistribution+.%0D%0A%09%3Fdistribution+dcat%3AdownloadURL+%3Ffile+.%0D%0A%7D%0D%0ALimit+1&format=text%2Ftab-separated-values&timeout=0&debug=on"`
+
+for f in `echo ${FILES}| sed 's/"//g'` ; do 
+  curl $f | lbzip2 -dc | rapper -i turtle -o rdfxml -O - - file | gzip > /tmp/downloadedfile.rdf.gz 
+done 
+```
+
+The directive here is to outsource the easy conversion operations to the download client upon download, which accounts for compression, simple format conversions, but also more sophisticated operations such as loading the data directly into a database (e.g. RDF into Virtuoso or (HDT)[www.rdfhdt.org/]) and furthermore downloading complex mappings along with the SPARQL query to use (RML)[http://rml.io/] or vocabulary rewrite operations, e.g. download schema.org data as DBpedia Ontology. 
+However, these mappings and tools will be provided by third parties and should not burden the publisher. 
+
+
+
+# Technical setup
 
 ## Prerequisites
 ### 1. Install Maven higher than 3.3.9

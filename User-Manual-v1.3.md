@@ -13,13 +13,14 @@ We
 
 
 # FAQ
-1. Do I need to learn Maven? - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI like it were any other software that you configure and then execut.
-2. I encountered a problem / I am stuck - There is a troubleshooting guide at the end of the [README](https://github.com/dbpedia/databus-maven-plugin#troubleshooting), if you think it is a technical problem, please use the [issue tracker](https://github.com/dbpedia/databus-maven-plugin/issues). 
-3. How do I join the development team? - The [README](https://github.com/dbpedia/databus-maven-plugin) contains a slack channel and tons of technical information.
-4. How is all that data hosted? The Databus SPARQL API indexes the generated metadata only, which is quite small. The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
-5. Is it secure? Below is a section on security. If questions remain, please create an issue. 
-6. Is it for open data only? No 
-
+1. **Do I need to learn Maven?** - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI like it were any other software that you configure and then execut.
+2. **I encountered a problem / I am stuck** - There is a troubleshooting guide at the end of the [README](https://github.com/dbpedia/databus-maven-plugin#troubleshooting), if you think it is a technical problem, please use the [issue tracker](https://github.com/dbpedia/databus-maven-plugin/issues). 
+2. **Does your tool have feature XY?** - Not yet, but it is open source and AGPL, so we can integrate your work easily. Some features might be DCAT-AP mapping, additional DataId properties, additional format validation, more ways to upload to your own server (WebDav, push to CKAN, rsync, etc.) 
+3. **How do I join the development team?** - The [README](https://github.com/dbpedia/databus-maven-plugin) contains a slack channel and tons of technical information.
+4. **How is all that data hosted?** The Databus SPARQL API indexes the generated metadata only, which is quite small. The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
+5. **Is it secure?** Below is a section on security. If questions remain, please create an issue. 
+6. **Is it for open data only?** No! It creates incentives for publishing open data, as you can follow the `derive` and `describe` links and deploy tons of applications automatically. However, you can put a  password in front of your data and charge for access as well. 
+7. **Can I deploy it in my organisation?** Yes, we offer support to deploy the Databus server and the maven plugin inside your org with the data and metadata not leaving your premises.  
 
 # Databus Operations
 The Databus solves fundamental problems of data management processes in a decentralised network. Each new release is a workflow step in a global network consisting of Load-Derive-Release. Data is downloaded based on the Databus metadata, derived and re-published. The best example is DBpedia itself, where we 
@@ -55,7 +56,7 @@ People and organisations will publish their metadata into the Databus SPARQL API
 Databus uses a mix of several concepts that have proven successfull:
 * Maven's `group`, `artifact`, `version` structure, compare [this library](https://mvnrepository.com/artifact/org.apache.commons/commons-compress) with [this dataset](https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased)
 * prepended by `publisher`, compare http://github.com/dbpedia/ with databus.dbpedia.org/dbpedia/ as it is much more important who exactly published the data.
-* purl.org: URIs and servers break. Currently we allow to overwrite existing release metadata, thus adjusting the download links. URIs like https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased/2018.12.01 will stay stable no matter how much underlying files are moved around
+* purl.org: URIs and servers break. Currently we allow to overwrite existing release metadata, thus adjusting the download links. URIs like https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased/2018.12.01 will stay stable no matter how much underlying files are moved around.
 
 
 # Authentication and Security 
@@ -99,10 +100,29 @@ We recommend using at least `https` to publish files on the server, so the conne
 The Databus prescribes a minimal structure to bring order into datasets, beyond this the decisions on how to use it, stay with the publisher. Below is a set of decisions that need to be taken
 
 ## Dataset structure?
+The basis for any data publication on the bus are files, which are grouped into versions and then artifacts. The main aspect, that should drive dataset structure is the potential users with two basic rules:
+* Users would expect that a new version of the same artifact will behave like older versions, i.e. contains the same kind of files regarding number, content, format and compression.
+* Any breaking and non-breaking changes are documented in the changelog.
+
+However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts.
+
+### Link contribution to DBpedia
+We have several organisations and individuals that are contributing links to DBpedia. We are currently preparing a working example and will link it here later.
+Most of them, however, have a single artifact called `links` with a file `links.nt.bz2` and produce new versions infrequently. Some publish `tsv` files, where small converters filter and `derive` an RDF version upon release. 
+
+### PDF to JSON to Knowledge Graph (internal)
+In an industrial environment, we have implemented the Databus in the following way:
+A customer sends PDF documents for digitalisation of data about 10k different machines . There are several documents from different contexts (maintenance report, certification, etc.) for each machine. Upon receipt, all the relevant files for one machine are loaded into one artifact with the machine identifier, e.g. `M2133`. Each context is encoded as a contentvariant, so per artifact there are 4 files: `M2133_maintenance.pdf`, `M2133_certificate.pdf`, etc. Since the same files are sent each year for each machine in a different week, the files are packaged on a local server and deployed to the SPARQL API on an artifact basis within the `PDF group` 
+The OCR and NLP tools scan the SPARQL API twice each day. As soon as they find new versions, they begin extracting facts and save them as a JSON file using the same articaft Ids, but in the `JSON group` and package and deploy them including the `prov:wasDerivedFrom` to the PDF group/artifact/version. 
+The JSON to RDF converter scans the SPARQL API as well and also has individually versioned artifacts. 
+The main reason to separate these three cycles here is that each of them is executed by a different department. During the RDF conversion, we implemented SHACL and other tests, which report issues alongside the RDF releases. These can be queried via the SPARQL API as well and are treated as issues for the OCR/NLP extraction group as **upstream** feedback. In this manner, the provenance is very granular, however the versioning and release process is more complex. 
+
+### DBpedia Use Case
+
+
 
 ## Release cycle and version?
 
-## Structure of `derive`?
 
 ## Which formats?
 Guideline: **The publisher should not be burdened with providing additional formats**   

@@ -18,7 +18,7 @@ We
 3. How do I join the development team? - The [README](https://github.com/dbpedia/databus-maven-plugin) contains a slack channel and tons of technical information.
 4. How is all that data hosted? The Databus SPARQL API indexes the generated metadata only, which is quite small. The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
 5. Is it secure? Below is a section on security. If questions remain, please create an issue. 
- 
+6. Is it for open data only? No 
 
 
 # Databus Operations
@@ -99,6 +99,10 @@ We recommend using at least `https` to publish files on the server, so the conne
 The Databus prescribes a minimal structure to bring order into datasets, beyond this the decisions on how to use it, stay with the publisher. Below is a set of decisions that need to be taken
 
 ## Dataset structure?
+
+## Release cycle and version?
+
+## Structure of `derive`?
 
 ## Which formats?
 Guideline: **The publisher should not be burdened with providing additional formats**   

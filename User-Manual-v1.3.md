@@ -36,7 +36,7 @@ Metadata means documentation, structure and download links to the files of each 
 The databus is a closed system per design. So ideally the original data is also loaded on the databus to have clear provenance mechanisms. If data comes e.g. from a non-databus database or a sensor or is manually collected, we advise releasing some of the sources on the databus.  
 
 ## Operation Derive
-Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release. 
+Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release. Certain file operations are considered isomorphic and do not fall under `derive` and should be handled by the downloading client, examples are `tsv<->csv`, `turtle<->ntriples<->RDF-XML`, recompression `gz<->bzip2`. 
 
 ## Operation Describe
 We provide an additional operation that works in the same way as derive, but has another purpose. Describe produces data that serves to describe other data. The core databus system is concerned with the form of files, i.e. their authority, version and structure. Content is not analysed. Users of the databus can add another metadata layer over all databus files to provide better retrieval of files. 
@@ -46,7 +46,7 @@ The main purpose of the Databus Maven Plugin. Data has been loaded and processed
 
 ## Upstream commits
 Unlike Git the databus does not (yet) support upstream commits. The main reason, why it doesn't support it, is that data is fundamentally different from the current things managed in Git. For software it would be strange to say that the python port of a java application is a fork. For data a CSV to JSON or RDF conversion is the usual process. Furthermore, there are scalability issues on merge. While code can be merged in a relative proportional time, merging large datasets is infeasible. Note that ontologies and schematas like SHACL or DTD are very well manageable in Git, but should also be released additionally on the Databus.  
-**So instead of upstream commits, we would like to stress the importance of [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) **
+**So instead of upstream commits, we would like to stress the importance of [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom)**
 People and organisations will publish their metadata into the Databus SPARQL API and one important aspect they would like to know is **Who did something with my data?**. This question can be easily answered, if provenance is given, which is the **current form of commiting upstream**. This way the original data source will be notified of derivative work and can take action to integrate. 
 
 
@@ -59,7 +59,6 @@ Databus uses a mix of several concepts that have proven successfull:
 
 
 # Authentication and Security 
-Both are very tight and based on established systems.
 The Maven Plugin uses client certificate (.X509) authentification to establish HTTPS and private key signatures of the data files and metadata.
 
 Publishers are required to keep their own private key/.X509 bundle, which they use to:
@@ -71,8 +70,25 @@ Publishers are required to keep their own private key/.X509 bundle, which they u
 **Private keys are like passwords. The publisher is responsible for due diligence (don't loose, don't share)**
 
 In addition, publishers are required to publish their public key on their servers as a WebID such as http://webid.dbpedia.org/webid.ttl#this .
-Clients can verify the signature of files against the publisher's public key.    
- 
+Clients can verify the signature of files against the publisher's public key, either by retrieving the public key from the webid or via this query (the SPARQL API caches all webids on a daily basis):
+
+```
+PREFIX dataid: <http://dataid.dbpedia.org/ns/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX cert: <http://www.w3.org/ns/auth/cert#> 
+
+
+# Get all files
+SELECT DISTINCT ?file ?publisher ?publickey ?signature WHERE {
+	?dataset dataid:artifact <https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased> .
+	?dataset dcat:distribution ?distribution .
+	?distribution dcat:downloadURL ?file .
+        ?distribution dct:publisher ?publisher .
+        ?publisher cert:key [ cert:modulus ?publickey ] .
+        ?distribution dataid:signature ?signature . 
+}
+```
  
 
 # The hard part

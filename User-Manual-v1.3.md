@@ -104,7 +104,10 @@ The basis for any data publication on the bus are files, which are grouped into 
 * Users would expect that a new version of the same artifact will behave like older versions, i.e. contains the same kind of files regarding number, content, format and compression.
 * Any breaking and non-breaking changes are documented in the changelog.
 
-However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts.
+and as a practical tipp:
+* If you are duplicating a lot of documentation (i.e. changelogs, dataset description, etc.), you might need to adjust the groups or artifacts. 
+
+However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts. In complex cases, it might be helpful to read about (Maven's Inheritance vs. Aggregation)[https://maven.apache.org/guides/introduction/introduction-to-the-pom.html].
 
 ### Link contribution to DBpedia
 We have several organisations and individuals that are contributing links to DBpedia. We are currently preparing a working example and will link it here later.
@@ -115,18 +118,20 @@ In an industrial environment, we have implemented the Databus in the following w
 A customer sends PDF documents for digitalisation of data about 10k different machines . There are several documents from different contexts (maintenance report, certification, etc.) for each machine. Upon receipt, all the relevant files for one machine are loaded into one artifact with the machine identifier, e.g. `M2133`. Each context is encoded as a contentvariant, so per artifact there are 4 files: `M2133_maintenance.pdf`, `M2133_certificate.pdf`, etc. Since the same files are sent each year for each machine in a different week, the files are packaged on a local server and deployed to the SPARQL API on an artifact basis within the `PDF group` 
 The OCR and NLP tools scan the SPARQL API twice each day. As soon as they find new versions, they begin extracting facts and save them as a JSON file using the same articaft Ids, but in the `JSON group` and package and deploy them including the `prov:wasDerivedFrom` to the PDF group/artifact/version. 
 The JSON to RDF converter scans the SPARQL API as well and also has individually versioned artifacts. 
-The main reason to separate these three cycles here is that each of them is executed by a different department. During the RDF conversion, we implemented SHACL and other tests, which report issues alongside the RDF releases. These can be queried via the SPARQL API as well and are treated as issues for the OCR/NLP extraction group as **upstream** feedback. In this manner, the provenance is very granular, however the versioning and release process is more complex. 
+The main reason to separate these three cycles here is that each of them is executed by a different department. During the RDF conversion, we implemented SHACL and other tests, which report issues alongside the RDF releases. These can be queried via the SPARQL API as well and are treated as issues for the OCR/NLP extraction group as **upstream** feedback. In this manner, the provenance is very granular, however the versioning and release process is more complex. A changelog is kept 
+
 
 ### DBpedia Use Case
-
+In its core DBpedia has 4 different kind of extractions: Generic (19 artifacts), Mappingbased (6 artifacts), Text (2 artifacts) and Wikidata (18 artifacts), which each have their special dependencies and ways to run and set up. Hence we created four different groups with different group metadata (e.g. text has a different license). This way, we can run them individually on different servers. Furthermore, the artifacts relate approximately to one piece of the code, e.g. (Label Extractor)[https://github.com/dbpedia/extraction-framework/blob/master/core/src/main/scala/org/dbpedia/extraction/mappings/LabelExtractor.scala] extracts (Generic/Labels)[https://databus.dbpedia.org/dbpedia/generic/labels]. In this manner, the produced data is directly linked to the code and also run together in an adequate way (not too small, as too much setup is required, but also not too big, i.e. it would take 8-12 weeks to run all extractions on one server, but only 2 days to run only the mappings group). 
+Some artifacts are produced in 130 languages. Hhowever, it would have been very unpractical to create 130 artifacts as documentation would be copy/paste, so we encoded language as a contentvariant in the file name `lang=en`, which increases the number of files per artifact, but keeps the overall massive data publication process manageable.  
 
 
 ## Release cycle and version?
 
 
+
 ## Which formats?
 Guideline: **The publisher should not be burdened with providing additional formats**   
-
 
 A dedicated download client has not been written yet, but isomorphic derivations of the data can be done during download. We distinguish between `format - and compression variants`. A simple example how to `download as` NTriples/bzip2 as RDFXML/GZip: 
 

@@ -22,29 +22,33 @@ We
 
 
 # Databus Operations
-The Databus solves fundamental problems of data management in a decentralised network. Each release is a workflow step in a global network consisting of Retrieve-Transform-Release. Data is loaded based on the Databus metadata, transformed and re-published. The best example is DBpedia itself, where we 
+The Databus solves fundamental problems of data management processes in a decentralised network. Each new release is a workflow step in a global network consisting of Load-Derive-Release. Data is downloaded based on the Databus metadata, derived and re-published. The best example is DBpedia itself, where we 
 
-* **load** from https://dumps.wikimedia.org/
-* **derive** with https://github.com/dbpedia/extraction-framework/  
-* **release** on http://downloads.dbpedia.org/repo/lts/ or better http://databus.dbpedia.org/dbpedia/ 
+* **load** from Wikimedia dumps from https://dumps.wikimedia.org/
+* **derive** RDF by extraction with https://github.com/dbpedia/extraction-framework/  
+* **release** the data on http://downloads.dbpedia.org/repo/lts/ and metadata on  http://databus.dbpedia.org/dbpedia
 
-So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or on a smaller level a co-worker. 
+So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or an on a smaller level an individual, i.e. a co-worker. 
 
 ## Operation Load
 The website https://databus.dbpedia.org aggregates all metadata in a SPARQL API.
-Metadata means documentation, structure and download links to the files of each dataset. For each dataset, the website displays a SPARQL query to query the download links for loading. 
-Note that the loading step might also be non-databus (e.g. a local database dump) or orginally created data like a manual created excel table or a sensor. 
+Metadata means documentation, structure and download links to the files of each dataset. For each dataset, the website displays a SPARQL query to query the download links for loading. SPARQL queries can be combined via `Union` to define exactly the data that is used in the application or derive step. 
+The databus is a closed system per design. So ideally the original data is also loaded on the databus to have clear provenance mechanisms. If data comes e.g. from a non-databus database or a sensor or is manually collected, we advise releasing some of the sources on the databus.  
 
 ## Operation Derive
-Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release.
+Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release. 
+
+## Operation Describe
+We provide an additional operation that works in the same way as derive, but has another purpose. Describe produces data that serves to describe other data. The core databus system is concerned with the form of files, i.e. their authority, version and structure. Content is not analysed. Users of the databus can add another metadata layer over all databus files to provide better retrieval of files. 
 
 ## Operation Release (Package & Deploy)
-The main purpose of the Databus Maven Plugin. Data has been loaded and processed and is now available in files again. These files are made accessible and automatically retrievable by Databus metadata. 
+The main purpose of the Databus Maven Plugin. Data has been loaded and processed locally and is now available in files again. These files are made accessible on the web (`package`) and automatically retrievable by Databus metadata (`deploy`). 
 
 ## Upstream commits
 Unlike Git the databus does not (yet) support upstream commits. The main reason, why it doesn't support it, is that data is fundamentally different from the current things managed in Git. For software it would be strange to say that the python port of a java application is a fork. For data a CSV to JSON or RDF conversion is the usual process. Furthermore, there are scalability issues on merge. While code can be merged in a relative proportional time, merging large datasets is infeasible. Note that ontologies and schematas like SHACL or DTD are very well manageable in Git, but should also be released additionally on the Databus.  
 **So instead of upstream commits, we would like to stress the importance of [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) **
 People and organisations will publish their metadata into the Databus SPARQL API and one important aspect they would like to know is **Who did something with my data?**. This question can be easily answered, if provenance is given, which is the **current form of commiting upstream**. This way the original data source will be notified of derivative work and can take action to integrate. 
+
 
 
 # Dataset Structure

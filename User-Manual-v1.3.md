@@ -2,14 +2,14 @@
 
 
 # About
-**NOTE** We are still BETA-Testing. We used the databus-maven-plugin version 1.3-SNAPSHOT for ourselves to publish lots of files on the Databus and are now asking friends  family to beta-test. After this we will push  version 1.3 to Maven Central. Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets on the Databus in the same way as DBpedia. 
+**NOTE** We are still BETA-testing. We used the databus-maven-plugin version 1.3-SNAPSHOT for ourselves to publish lots of files on the Databus and are now asking friends & family to beta-test. We do not expect breaking changes. After this we will push version 1.3 to Maven Central. Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets on the Databus in the same way as DBpedia. 
 
 # Introduction
 
 Databus is a Digital Factory Platform and transforms data pipelines into data networks. The databus-maven-plugin is the current CLI to generate metadata about datasets and then upload this metadata, so that anybody can query, download, derive and build applications with this data. It follows a strict Knowledge Endineering methodology, so in comparison to BigData, Data Science and any Git-for-data, we implemented well-engineered processes that are repeatable, transparent and have a favorable cost-benefit ratio: 
 
 * repeatable: data is uploaded using a modified software methodology from Maven and Maven Central; loading can be configured like a data dependency, so your software will not break
-* transparent: publishers sign their metadata, no license unclarity
+* transparent: publishers sign their metadata, no license unclarity, provenance on dataset version level
 
 ## Open Data Incentices (Cost-Benefit Ratio)
 As a publisher of open data, you receive free goodies in return:
@@ -24,21 +24,19 @@ As a publisher of open data, you receive free goodies in return:
 * (in progress) contribute your data to DBpedia, e.g. backlinks, compare your data, hosting, etc., full provenance is given. 
 
 ## Commercialisation (Cost-Benefit Ratio)
-* Grow the userbase for your tools and services via Freemium models. Supply demos and open-source versions for users to load their data and test it
-* Upload a partial dataset for free and open as a demo and either charge for the whole or for the service (live updated or highly available)
-* Build paid mods and mappings and services
+* (working) Grow the userbase for your tools and services via freemium models. Supply demos and open-source versions for users to load their data and test it
+* (working) Upload a partial dataset as a marketing demo and either charge for the whole or for a service (live updated or highly available). 
+* (Envisioned) Build paid mods, mappings and services
 
 # Overview
 
-Four major sections:
-
 * FAQ
 * Databus Operations - A high-level explanation
-* Implementing the methodology - A practical guide
+* Implementing the methodology - A practical guide with Use Cases
 * Technical Setup 
 
 # FAQ
-1. **Do I need to read the whole manual?** Not really, just go to technical setup and follow the steps and copy from existing examples.  
+1. **Do I need to read the whole manual?** Not really, just go to technical setup and follow the steps and copy from existing examples. Also, there are some Use Cases in the Implementing the Metodology section.  
 1. **Do I need to learn Maven?** - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI like it were any other software that you configure and then execut.
 2. **I encountered a problem / I am stuck** - There is a troubleshooting guide at the end of the [README](https://github.com/dbpedia/databus-maven-plugin#troubleshooting), if you think it is a technical problem, please use the [issue tracker](https://github.com/dbpedia/databus-maven-plugin/issues). 
 2. **Does your tool have feature XY?** - Not yet, but it is open source and AGPL, so we can integrate your work easily. Some features might be DCAT-AP mapping, additional DataId properties, additional format validation, more ways to upload to your own server (WebDav, push to CKAN, rsync, etc.) 
@@ -49,11 +47,14 @@ Four major sections:
 7. **Can I deploy it in my organisation?** Yes, we offer support to deploy the Databus server and the maven plugin inside your org with the data and metadata not leaving your premises.  
 
 # Databus Operations (a high-level explanation)
-The Databus solves fundamental problems of data management processes in a decentralised network. Each new release is a workflow step in a global network consisting of Load-Derive-Release. Data is downloaded based on the Databus metadata, derived and re-published. The best example is DBpedia itself, where we 
+The Databus solves fundamental problems of data management processes in a decentralised network. Each new release is a workflow step in a global network consisting of Load-Derive-Release. Data is downloaded based on the Databus metadata, derived and re-published. 
 
-* **load** from Wikimedia dumps from https://dumps.wikimedia.org/
-* **derive** RDF by extraction with https://github.com/dbpedia/extraction-framework/  
-* **release** the data on http://downloads.dbpedia.org/repo/lts/ and metadata on  http://databus.dbpedia.org/dbpedia
+* **load** browse the [Databus](https://databus.dbpedia.org) and collect dataset for downloading like a software dependency
+* **derive** build applications, AI or transformations  
+* **release** the data again using this maven plugin
+
+
+The best example is DBpedia itself, where we **load** the [Wikimedia dumps](https://dumps.wikimedia.org/), **derive** RDF with the [extraction framework]( https://github.com/dbpedia/extraction-framework/) and **release** the data on [our server](http://downloads.dbpedia.org/repo/lts/) and metadata [on the databus](http://databus.dbpedia.org/dbpedia)
 
 So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or on a smaller level an individual, i.e. a co-worker. 
 
@@ -80,8 +81,9 @@ People and organisations will publish their metadata into the Databus SPARQL API
 
 ## Dataset Structure
 Databus uses a mix of several concepts that have proven successfull:
+
 * Maven's `group`, `artifact`, `version` structure, compare [this library](https://mvnrepository.com/artifact/org.apache.commons/commons-compress) with [this dataset](https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased)
-* prepended by `publisher`, compare http://github.com/dbpedia/ with databus.dbpedia.org/dbpedia/ as it is much more important who exactly published the data.
+* prepended by `publisher`, compare http://github.com/dbpedia/ with https://databus.dbpedia.org/dbpedia/ as it is much more important who exactly published the data.
 * purl.org: URIs and servers break. Currently we allow to overwrite existing release metadata, thus adjusting the download links. URIs like https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased/2018.12.01 will stay stable no matter how much underlying files are moved around.
 
 
@@ -123,17 +125,19 @@ We recommend using at least `https` to publish files on the server, so the conne
 
 
 # Implementing the methodology - A practical guide
-The Databus prescribes a minimal structure to bring order into datasets, beyond this the decisions on how to use it, stay with the publisher. Below is a set of decisions that need to be taken
+The Databus prescribes a minimal structure to bring order into datasets, beyond this the decisions on how to use it, stay with the publisher. Below is a set of decisions that need to be taken. 
 
-## Dataset structure?
+## Use Cases for different dataset structures
 The basis for any data publication on the bus are files, which are grouped into versions and then artifacts. The main aspect, that should drive dataset structure is the potential users with two basic rules:
+
 * Users would expect that a new version of the same artifact will behave like older versions, i.e. contains the same kind of files regarding number, content, format and compression.
 * Any breaking and non-breaking changes are documented in the changelog.
 
 and as a practical tipp:
-* If you are duplicating a lot of documentation (i.e. changelogs, dataset description, etc.), you might need to adjust the groups or artifacts. 
 
-However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts. In complex cases, it might be helpful to read about (Maven's Inheritance vs. Aggregation)[https://maven.apache.org/guides/introduction/introduction-to-the-pom.html].
+* If you are duplicating a lot of documentation (i.e. changelogs, dataset description, etc.) you might need to adjust the groups or artifacts. 
+
+However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts. In complex cases, it might be helpful to read about [Maven's Inheritance vs. Aggregation](https://maven.apache.org/guides/introduction/introduction-to-the-pom.html).
 
 ### Link contribution to DBpedia
 We have several organisations and individuals that are contributing links to DBpedia. We are currently preparing a working example and will link it here later.
@@ -146,20 +150,20 @@ The OCR and NLP tools scan the SPARQL API twice each day. As soon as they find n
 The JSON to RDF converter scans the SPARQL API as well and also has individually versioned artifacts. 
 The main reason to separate these three cycles here is that each of them is executed by a different department. During the RDF conversion, we implemented SHACL and other tests, which report issues alongside the RDF releases. These can be queried via the SPARQL API as well and are treated as issues for the OCR/NLP extraction group as **upstream** feedback. In this manner, the provenance is very granular, however the versioning and release process is more complex. A changelog is kept 
 
-
 ### DBpedia Use Case
-In its core DBpedia has 4 different kind of extractions: Generic (19 artifacts), Mappingbased (6 artifacts), Text (2 artifacts) and Wikidata (18 artifacts), which each have their special dependencies and ways to run and set up. Hence we created four different groups with different group metadata (e.g. text has a different license). This way, we can run them individually on different servers. Furthermore, the artifacts relate approximately to one piece of the code, e.g. (Label Extractor)[https://github.com/dbpedia/extraction-framework/blob/master/core/src/main/scala/org/dbpedia/extraction/mappings/LabelExtractor.scala] extracts (Generic/Labels)[https://databus.dbpedia.org/dbpedia/generic/labels]. In this manner, the produced data is directly linked to the code and also run together in an adequate way (not too small, as too much setup is required, but also not too big, i.e. it would take 8-12 weeks to run all extractions on one server, but only 2 days to run only the mappings group). 
+In its core DBpedia has 4 different kind of extractions: Generic (19 artifacts), Mappingbased (6 artifacts), Text (2 artifacts) and Wikidata (18 artifacts), which each have their special dependencies and ways to run and set up. Hence we created four different groups with different group metadata (e.g. text has a different license). This way, we can run them individually on different servers. Furthermore, the artifacts relate approximately to one piece of the code, e.g. [Label Extractor](https://github.com/dbpedia/extraction-framework/blob/master/core/src/main/scala/org/dbpedia/extraction/mappings/LabelExtractor.scala) extracts [Generic/Labels](https://databus.dbpedia.org/dbpedia/generic/labels). In this manner, the produced data is directly linked to the code and also run together in an adequate way (not too small, as too much setup is required, but also not too big, i.e. it would take 8-12 weeks to run all extractions on one server, but only 2 days to run only the mappings group). 
 Some artifacts are produced in 130 languages. Hhowever, it would have been very unpractical to create 130 artifacts as documentation would be copy/paste, so we encoded language as a contentvariant in the file name `lang=en`, which increases the number of files per artifact, but keeps the overall massive data publication process manageable.  
-In addition to this, we have a clean contribution process. DBpedia contributors release data in their space like (Marvin)[https://databus.dbpedia.org/marvin] and we quality check it before downloading it on our server and re-releasing it. 
+In addition to this, we have a clean contribution process. DBpedia contributors release data in their space like [Marvin](https://databus.dbpedia.org/marvin) and we quality check it before downloading from his databus space on our server and re-releasing it. 
 
 
-## Release cycle and version?
+## Adjusting release cycle and version
 The main decision to take here is how often the files are released. This can differ widely accourding to the use case. In general the `<version>` is a free field, so you can use arbitrary names like `<version>dev-snapshot</version>`. We also allow re-releases of same versions at the moment, so it is possible to re-release `dev-snapshot` according to your development needs, i.e. one person from the team shapes and tinkers on the data and re-releases 2-4 times per workday, the other person re-downloads and tests it. It is also possible to add minutes to the version string `2019.01.05-14:09` or  `2019.01.05T14:07:01Z`, if you need to keep track of developement history of the data. Please be considerate of these two facts:
+
 1. overwriting old versions is fine, but every time you create a new version around 100KB metadata will be saved on our server, which is around 6MB per minute or 8GB per day, if there is one release per second. **Please contact us in advance if you plan to release with high frequency on a daily basis.** 
 2. Metadata is stored in a SPARQL/SQL database, which uses `ORDER BY DESC` on the version string. Any queries asking for the highest version numbers are sorted alpha-numerically, meaning `<version>ZZZZZZZZ</version>` will almost always be shown as the latest version. The user has the freedom and the responsibility to choose versions accordingly.
 
 
-## Which formats?
+## Additional formats - No more
 Guideline: **The publisher should not be burdened with providing additional formats**   
 
 A dedicated download client has not been written yet, but isomorphic derivations of the data can be done during download. We distinguish between `format - and compression variants`. A simple example how to `download as` NTriples/bzip2 as RDFXML/GZip: 
@@ -172,7 +176,7 @@ for f in `echo ${FILES}| sed 's/"//g'` ; do
 done 
 ```
 
-The directive here is to outsource the easy conversion operations to the download client upon download, which accounts for compression, simple format conversions, but also more sophisticated operations such as loading the data directly into a database (e.g. RDF into Virtuoso or (HDT)[www.rdfhdt.org/]) and furthermore downloading complex mappings along with the SPARQL query to use (RML)[http://rml.io/] or vocabulary rewrite operations, e.g. download schema.org data as DBpedia Ontology. 
+The directive here is to outsource the easy conversion operations to the download client upon download, which accounts for compression, simple format conversions, but also more sophisticated operations such as loading the data directly into a database (e.g. RDF into Virtuoso or [HDT](www.rdfhdt.org/) ) and furthermore downloading complex mappings along with the SPARQL query to use [RML](http://rml.io/) or vocabulary rewrite operations, e.g. download schema.org data as DBpedia Ontology. 
 However, these mappings and tools will be provided by third parties and should not burden the publisher. 
 
 

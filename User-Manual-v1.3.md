@@ -7,8 +7,25 @@ Version 1.3 is the first stable version of the Maven Databus Plugin usable to pu
 
 # Overview
 
-We 
+Databus is a Digital Factory Platform and transforms data pipelines into data networks. The databus-maven-plugin is the current CLI to generate metadata about datasets and then upload this metadata, so that anybody can query, download, derive and build applications with this data. It follows a strict Knowledge Endineering methodology, so in comparison to BigData, Data Science and anyy Git for data, we implemented well-engineered processes that are repeatable, transparent and have a favorable cost-benefit ratio: 
+* repeatable: data is uploaded useing a modified software methodology from Maven and Maven Central; loading can be configured like a data dependency, so your software will not break
+* transparent: publishers sign their metadata, no license unclarity
 
+## Open Data Incentices (Cost-Benefit Ratio)
+As a publisher of open data, you receive free goodies in return:
+* (working) better visibility: make databus.dbpedia.org your home and/or include widgets on your data landing page that autoupdate with your new releases
+* (working) stable dataset Ids like purl.org or w3id.org
+* (working) full **factory automation**: you and others can programmatically discover and download data
+* (working, but not in website-UI): free dockers for applications and databases, upload JSON or RDF and mix with other data in a collection, then get a MongoDB Docker or a Graphdatabase Docker to deployy locally
+* (working, but not shown in website UI) derivatives: track any derivatives made from your data, wait a while, then pick the raisins to reintegrate or collaborate
+* (in progress) describe: several external tools like LOD Cloud, LODVader, LODLaundromat can add annotation layers to your data, so you receive extra metadata
+* (envisioned) mods: other users can supply mods. Mods are webservices or tools for conversion and enrichement, e.g. upload your tsv, download as RDF or upload your RDF and download links
+* (in progress) contribute your data to DBpedia, e.g. backlinks, compare your data, hosting, etc., full provenance is given. 
+
+## Commercialisation (Cost-Benefit Ratio)
+* Grow the userbase for your tools and services via Freemium models. Supply demos and open-source versions for users to load their data and test it
+* Upload a partial dataset for free and open as a demo and either charge for the whole or for the service (live updated or highly available)
+* Build paid smods and mappings and services
 
 
 

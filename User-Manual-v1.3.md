@@ -33,7 +33,7 @@ As a publisher of open data, you receive free goodies in return:
 * FAQ
 * Databus Operations - A high-level explanation
 * Implementing the methodology - A practical guide with Use Cases
-* Technical Setup 
+* Technical Manual 
 
 # FAQ
 1. **Do I need to read the whole manual?** Not really, just go to technical setup and follow the steps and copy from existing examples. Also, there are some Use Cases in the Implementing the Metodology section.  
@@ -139,6 +139,11 @@ and as a practical tipp:
 
 However, we advise against breaking changes as a new artifact can be created. Below are some use cases as a template to design artifacts. In complex cases, it might be helpful to read about [Maven's Inheritance vs. Aggregation](https://maven.apache.org/guides/introduction/introduction-to-the-pom.html).
 
+### DBpedia Releases
+In its core DBpedia has 4 different kind of extractions: Generic (19 artifacts), Mappingbased (6 artifacts), Text (2 artifacts) and Wikidata (18 artifacts), which each have their special dependencies and ways to run and set up. Hence we created four different groups with different group metadata (e.g. text has a different license). This way, we can run them individually on different servers. Furthermore, the artifacts relate approximately to one piece of the code, e.g. [Label Extractor](https://github.com/dbpedia/extraction-framework/blob/master/core/src/main/scala/org/dbpedia/extraction/mappings/LabelExtractor.scala) extracts [Generic/Labels](https://databus.dbpedia.org/dbpedia/generic/labels). In this manner, the produced data is directly linked to the code and also run together in an adequate way (not too small, as too much setup is required, but also not too big, i.e. it would take 8-12 weeks to run all extractions on one server, but only 2 days to run only the mappings group). 
+Some artifacts are produced in 130 languages. Hhowever, it would have been very unpractical to create 130 artifacts as documentation would be copy/paste, so we encoded language as a contentvariant in the file name `lang=en`, which increases the number of files per artifact, but keeps the overall massive data publication process manageable.  
+In addition to this, we have a clean contribution process. DBpedia contributors release data in their space like [Marvin](https://databus.dbpedia.org/marvin) on an extraction server and we quality check it before downloading from his databus space on our server and re-releasing under [DBpedia](https://databus.dbpedia.org/dbpedia).
+
 ### Link contribution to DBpedia
 We have several organisations and individuals that are contributing links to DBpedia. We are currently preparing a working example and will link it here later.
 Most of them, however, have a single artifact called `links` with a file `links.nt.bz2` and produce new versions infrequently. Some publish `tsv` files, where small converters filter and `derive` an RDF version upon release. 
@@ -150,10 +155,29 @@ The OCR and NLP tools scan the SPARQL API twice each day. As soon as they find n
 The JSON to RDF converter scans the SPARQL API as well and also has individually versioned artifacts. 
 The main reason to separate these three cycles here is that each of them is executed by a different department. During the RDF conversion, we implemented SHACL and other tests, which report issues alongside the RDF releases. These can be queried via the SPARQL API as well and are treated as issues for the OCR/NLP extraction group as **upstream** feedback. In this manner, the provenance is very granular, however the versioning and release process is more complex. A changelog is kept 
 
-### DBpedia Use Case
-In its core DBpedia has 4 different kind of extractions: Generic (19 artifacts), Mappingbased (6 artifacts), Text (2 artifacts) and Wikidata (18 artifacts), which each have their special dependencies and ways to run and set up. Hence we created four different groups with different group metadata (e.g. text has a different license). This way, we can run them individually on different servers. Furthermore, the artifacts relate approximately to one piece of the code, e.g. [Label Extractor](https://github.com/dbpedia/extraction-framework/blob/master/core/src/main/scala/org/dbpedia/extraction/mappings/LabelExtractor.scala) extracts [Generic/Labels](https://databus.dbpedia.org/dbpedia/generic/labels). In this manner, the produced data is directly linked to the code and also run together in an adequate way (not too small, as too much setup is required, but also not too big, i.e. it would take 8-12 weeks to run all extractions on one server, but only 2 days to run only the mappings group). 
-Some artifacts are produced in 130 languages. Hhowever, it would have been very unpractical to create 130 artifacts as documentation would be copy/paste, so we encoded language as a contentvariant in the file name `lang=en`, which increases the number of files per artifact, but keeps the overall massive data publication process manageable.  
-In addition to this, we have a clean contribution process. DBpedia contributors release data in their space like [Marvin](https://databus.dbpedia.org/marvin) and we quality check it before downloading from his databus space on our server and re-releasing it. 
+### Extracting data from [MCloud](https://www.mcloud.de/) and converting it to RDF
+coming soon
+
+### Co-evolution of own ontology and data with DBpedia
+In the semantic web interoperability is achieved by co-evolution of own data with DBpedia. This mean linking entities to DBpedia identifiers and mapping ontologies to the DBpedia Ontology and other Vocabularies.
+The basic setup for such a project is to:
+
+1. configure a collection for the DBpedia data that your project requires and save the SPARQL query
+2. create an artifact for each ontology that is developed in the project. 
+3. create an artifact for each dataset from the project
+
+In the beginning, when the own ontology and data changes a lot, the version can be set to `<version>0000-initial-dev<\version>` and overwritten each time the data is used internally. Later the data processes should be automated and versions should increase. 
+When it is sufficiently stable the linking can be automated in the following way:
+
+1. create a collection for your data and ontologies
+2. download the DBpedia collection into a SPARQL Database docker
+3. download the project data collection into a SPARQL Database docker
+4. configure a linking tool like [Limes](http://aksw.org/Projects/LIMES) or [SILK](http://silkframework.org/) to work on both dockers
+5. create a linking artifact to release the links as an own dataset and add them to the final collection
+
+This setup automates the alignement to DBpedia. 
+
+   
 
 
 ## Adjusting release cycle and version
@@ -181,23 +205,32 @@ However, these mappings and tools will be provided by third parties and should n
 
 
 
-# Technical setup
+# Technical Manual
+## Setup
 
-## Prerequisites
-### 1. Install Maven higher than 3.3.9
+* Step 1: fulfil the prerequisites
+* Step 2: create a parent pom.xml (best by copying [this example](https://github.com/dbpedia/databus-maven-plugin/tree/master/dbpedia/mappings)
+* Step 3: create artifact folders, articat pom.xml and the .md documentation files (again see the example)
+* Step 4: rename your files and copy them into the version folders of each artifact
+* Step 5: run `mvn validate`
+
+
+### Prerequisites
+#### 1. Install Maven higher than 3.3.9
 * Note that any version higher than 3.0 should work, but we tested it with 3.3.9
 * Ubuntu `sudo apt-get install maven`
 * [Windows installation](https://www.google.com/search?q=maven+windows+install)
 
 Check with `mvn --version`
 
-### 2. Create a WebID and a PKCS12 (`.pfx`) file 
+#### 2. Create a WebID and a PKCS12 (`.pfx`) file 
 The WebID tutorial is here: https://github.com/dbpedia/webid#webid
 
-### 3. Create a DBpedia Databus Account
+#### 3. Create a DBpedia Databus Account
 https://github.com/dbpedia/accounts
 
-## Security setup
+
+### Security setup
 
 Option 1 (recommended): 
 
@@ -214,32 +247,78 @@ Option 1 (recommended):
 
 Option 2: 
 
-* add the parameter to the parent pom.xml
-* either remove the password from the .pfx file or the plugin will ask you to enter it 
-
+* add the parameter to the parent pom.xml:
 ```
 <databus.pkcs12File>${user.home}/.m2/certificate_generic.pfx</databus.pkcs12File>
 ```
+* The plugin will ask you to enter the password, when you run it
+* Note that you can remove the password from the .pfx file, if it is in a secure location
 
-## Directory setup
 
-### Files & folders
+
+
+### Directory setup
+
+#### Example 1: [animals](https://github.com/dbpedia/databus-maven-plugin/tree/master/example/animals)
+Three artifacts with one version each:
+
+```
+~/IdeaProjects/databus-maven-plugin/example/animals$ tree
+.
+├── birds
+│   ├── 2018.08.15
+│   │   └── birds_mockingbird.nt
+│   ├── birds.md
+│   └── pom.xml
+├── fish
+│   ├── 2018.08.15
+│   │   ├── fish_mappingbased_ussorted.ttl
+│   │   ├── fish_sorttest.txt
+│   │   ├── fish_subspecies=carp.ttl
+│   │   └── fish_subspecies=goldfish.ttl
+│   ├── fish.md
+│   └── pom.xml
+├── mammals
+│   ├── 2018.08.15
+│   │   ├── mammals-2018.08.17_cat.nt
+│   │   ├── mammals_binary.bin
+│   │   ├── mammals_carnivore_cat.nt.patch
+│   │   ├── mammals_carnivore_cat.trig
+│   │   ├── mammals_monkey.nt.bz2
+│   │   └── mammals.nt
+│   ├── mammals.md
+│   ├── pom.xml
+│   └── provenance.tsv
+├── pom.xml
+├── test-cert-bundle.p12
+└── test-cert-bundle-with-password.p12
+
+```
+
+#### Example 2: DBpedia Mappings dataset
+
+* [release result on the databus](https://databus.dbpedia.org/dbpedia/mappings)
+* [pom files](https://github.com/dbpedia/databus-maven-plugin/tree/master/dbpedia/mappings) in git
+ * we added `dbpedia/*/*/*/` in `.gitignore` to exclude the data from git
+* [full directory tree of the project with data](https://github.com/dbpedia/databus-maven-plugin/blob/master/example/tree_of_dbpedia_mappings.txt)   
+
+#### Files & folders
 Per default 
 ```
 ${groupId}/ 
-+-- pom.xml (parent pom with commoon metadata and ${version}, all artifactids are listed as `<modules>` )
++-- pom.xml (parent pom with common metadata and current ${version}, all artifactids are listed as `<modules>` )
 +-- ${artifactid1}/ (module with artifactid as datasetname)
 |   +-- pom.xml (dataset metadata)
-|   +-- src/main/databus/${version}/
-|   |   *-- ${artifactid1}_cvar1.nt (distribution, content variance 1, formatvariance nt, compressionvariant none)
-|   |   *-- ${artifactid1}_cvar1.csv (distribution, content variance 1, formatvariance csv, compressionvariant none)
-|   |   *-- ${artifactid1}_cvar1.csv.bz2 (distribution, content variance 1, formatvariance csv, compressionvariant bzip)
-|   |   *-- ${artifactid1}_cvar2.ttl (distribution, content variance 2, formatvariance ttl, compressionvariant none)
-|   |   *-- ${artifactid1}_cvar2.csv (distribution, content variance 2, formatvariance csv, compressionvariant none)
+|   +-- ${version}/
+|   |   *-- ${artifactid1}_cvar1.nt (distribution, contentvariance 1, formatvariance nt, compressionvariant none)
+|   |   *-- ${artifactid1}_cvar1.csv (distribution, contentvariance 1, formatvariance csv, compressionvariant none)
+|   |   *-- ${artifactid1}_cvar1.csv.bz2 (distribution, contentvariance 1, formatvariance csv, compressionvariant bzip)
+|   |   *-- ${artifactid1}_cvar2.ttl (distribution, contentvariance 2, formatvariance ttl, compressionvariant none)
+|   |   *-- ${artifactid1}_cvar2.csv (distribution, contentvariance 2, formatvariance csv, compressionvariant none)
 |   |   *-- ${artifactid1}.csv (distribution, no content variant, formatvariance csv, compressionvariant none)
 ```
 
-### Naming Scheme for File to be Published
+#### Naming scheme for files to be published
 
 To ensure that metadata for files to be published can be determined correctly, the names of
 these files have to fulfil a specific schema. This schema can be described by the following 
@@ -250,27 +329,27 @@ inputFileName ::= fileNamePrefix contentVariant* formatExtension+? compressionEx
 
 fileNamePrefix ::= [^_]+? /* a non-empty string consisting of any chars except '_' */
 
-contentVariant ::= '_' [A-Za-z0-9]+
+contentVariant ::= '_' [A-Za-z0-9]+ | '_' [A-Za-z0-9]+ '=' [A-Za-z0-9]+
 
 formatExtension ::= '.' [A-Za-z] [A-Za-z0-9]*
 
 compressionExtension ::=  '.' ( 'bz2' | 'gz' | 'tar' | 'xz' | 'zip' )
 ```
 
-**Hint:** `+?` in the grammar above denotes a reluctant one-or-more quantifier such that, for example, 
+**Note:** `+?` in the grammar above denotes a reluctant one-or-more quantifier such that, for example, 
   the production rule for the `artifactName` will not 'parse into' the `formatExtensions` when `contentVariants`
   are absent.
 
-Here are some examples of valid filenames from the `animals` example:
+Some valid filenames from the `animals` example from the `mammals` artifact:
 
 ```
 mammals.nt - `nt` as format variant
-mammals_carnivore_cat.nt.patch - `carnivore` and `cat` as content variants, `nt` and `patch` as content variants
+mammals_species=carnivore_cat.nt.patch - `species=carnivore` and `cat` as content variants, `nt` and `patch` as content variants
 mammals_monkey.nt.bz2 - `monkey` as content variant; `nt` as format variant; `bz2` as compression variant
-mammals-2018.08.17_cat.nt - `cat` as content variant; `nt` as format variant; `fileNamePrefix` contains a date
+mammals_cat.nt - `cat` as content variant; `nt` as format variant; `fileNamePrefix` contains a date
 ```
 
-In contrast follows a short list of invalid (counter-)examples:
+Invalid (counter-)examples:
 
 ```mammals.zip.nt, mammals_monkey.nt.001.bz2, mammals_2018.08.17_cat.nt```
 
@@ -278,14 +357,9 @@ As mentioned above, filenames are not only required to conform to the  aforement
 also has to start with the name of the artifact. (Files with names starting differently will be ignored.)
 
 
-## Documentation build process
-`${artifactId}.md` first line will be used as rdfs:label, second line as `rdfs:comment`, rest as `dct:description`
+## Parameters explained
 
-`<databus.documentation>` will be appended at the end of the `${artifactId}.md` file and then
-
-# Parameters
-
-## Version
+### Version
 It is highly recommended that you use the pattern `YYYY.MM.DD` as version
 If you deviate from this, please make sure that version numbers are aplhabetically sortable, i.e. 
 `1.10` is smaller than `1.2`, so you need to use `01.10` and `01.02` 
@@ -296,11 +370,11 @@ Setting the version programatically (will change version in all pom.xmls):
 `mvn versions:set -DnewVersion=2018.08.15`
 
 
-## 
+### Example 
 
-Example snippet from `pom.xml` from [Generic](https://github.com/dbpedia/databus-maven-plugin/blob/master/dbpedia/generic/pom.xml), showing the common-metadata properties, you will need to describe your data.
+Example snippet from `pom.xml` from [Mappings](https://github.com/dbpedia/databus-maven-plugin/blob/master/dbpedia/mappings/pom.xml), showing the common-metadata properties, you will need to describe your data.
+
 ```
- <databus.tryVersionAsIssuedDate>true</databus.tryVersionAsIssuedDate>
         <databus.packageDirectory>
             /media/bigone/25TB/www/downloads.dbpedia.org/repo/lts/${project.groupId}/${project.artifactId}
         </databus.packageDirectory>
@@ -319,9 +393,172 @@ documentation footer to be added at the end of dataset descriptions, left out he
 
 ```
 
-# Usage 
+### databus.packageDirectory
+As stated above, data is hosted on your server. The packageDirectory gives the local location, where the files are copied to upon running `mvn package`. The following files are copied for each artifact:
 
-## How to make a release 
+* `target/databus/${version}/dataid.ttl
+* `${artifactId}.md` files
+* all data files in ${version}
+
+The package can be copied to the target directory and later moved manually online: 
+
+```
+<databus.packageDirectory>
+      ${session.executionRootDirectory}/target/databus/repo/${project.groupId}/${project.artifactId}
+</databus.packageDirectory> 
+```
+
+When on same server, the package can be copied to `/var/www` directly: 
+
+```
+<databus.packageDirectory>
+       /var/www/data.example.org/repo/${project.groupId}/${project.artifactId}
+</databus.packageDirectory>
+```
+
+Also you can use the build environment as the publishing environment:
+
+```
+<databus.packageDirectory>
+            .
+</databus.packageDirectory>
+```
+
+### databus.downloadUrlPath
+
+The command `mvn prepare-package` generates a turtle file with relative URIs in the `target` folder:
+
+```
+# <> is relative and expands to the file:// URL
+<>      a                       dataid:DataId ;
+
+# internal fragment in the dataid.ttl file
+<#mappingbased-literals_lang=id.ttl.bz2>
+        a                        dataid:SingleFile ;
+        # refers to a file in the same folder (external relative reference)
+        dcat:downloadURL         <mappingbased-literals_lang=id.ttl.bz2> ;
+```
+
+
+Upon `mvn package` the dataid.ttl is copied `databus.packageDirectory` and all relative URIs are rewritten to:
+
+
+```
+<databus.downloadUrlPath>
+      https://downloads.dbpedia.org/repo/lts/${project.groupId}/${project.artifactId}/${project.version}/
+</databus.downloadUrlPath>
+```
+
+Result (taken from http://downloads.dbpedia.org/repo/lts/mappings/mappingbased-literals/2018.12.01/dataid.ttl): 
+
+```
+<https://downloads.dbpedia.org/repo/lts/mappings/mappingbased-literals/2018.12.01/dataid.ttl>
+        a                       dataid:DataId ;
+<https://downloads.dbpedia.org/repo/lts/mappings/mappingbased-literals/2018.12.01/dataid.ttl#mappingbased-literals_lang=id.ttl.bz2>
+        a                            dataid:SingleFile ;
+        dcat:downloadURL             <https://downloads.dbpedia.org/repo/lts/mappings/mappingbased-literals/2018.12.01/mappingbased-literals_lang=id.ttl.bz2> ;
+```
+
+**NOTE**: Don't forget the `/` at the end here, if you enter `#quatsch#` the URIs will start with `#quatsch#`. This allows the necessary freedom to bend the URIs to the download location of the data. 
+
+
+
+### databus.publisher
+The WebId URL including `#this`. Used to retrieve the public key and account. 
+
+### databus.maintainer
+A maintainer webid, if different from publisher (normally the person doing the release).
+
+### databus.license
+Pick one from here: http://rdflicense.appspot.com/
+Or link your own license. 
+
+### databus.documentation>
+A `<![CDATA[    ]]>` field with markdown, which will be added to the end of all `${artifactId}.md`
+
+#### Documentation build process: 
+`${artifactId}.md` documents the artifact
+
+* first line will be used as rdfs:label
+* second line as `rdfs:comment`
+* rest as `dct:description`
+* `<databus.documentation>` will be appended at the end of the `${artifactId}.md` file and therefore goes into dct:description
+
+
+### Addtional parameters (used to overwrite defaults)
+
+* databus.inputDirectory, defaultValue = "."
+* databus.pkcs12serverId, defaultValue = "databus.defaultkey"
+* databus.tryVersionAsIssuedDate, defaultValue = "false" (tries to convert the version string to dct:issued)
+* databus.modifiedDate, normally read from file
+* databus.keepRelativeURIs, defaultValue = "false",  Dataid.ttl URIs will not be rewritten. Should only be used in a local environment. 
+* databus.issuedDate, normally, this is set automatically as the time, when you execute `mvn prepare-package`, can be overwritten manually, format: 2019-02-07T10:08:27Z
+
+for `mvn test` or `mvn databus:test-data`
+
+* (_unstable, planned for 1.4_) databus.test.parseRDF, defaultValue = "false" (parses all RDF files, errors in parselogs)
+* databus.test.allVersions, defaultValue = "false" (tests and compares all versions, version discovery is a bit hacked as it tries to guess versions based on the folder names)
+* databus.test.detailed, defaultValue = "false" (tests more)
+* databus.test.strict, defaultValue = "false" (fail on warning)
+
+for `mvn package` or `mvn databus:package-export`
+
+* (_unstable planned for 1.4_) databus.package.includeParseLogs, defaultValue="false" (if true copies the parselogs into the packageDirectory)
+
+for `mvn deploy` or `mvn databus:deploy`
+
+* databus.deployRepoURL, defaultValue = "https://databus.dbpedia.org/repo" (The official Databus)
+
+## Usage 
+
+### Example
+We provide a working example in the repo: https://github.com/dbpedia/databus-maven-plugin/tree/master/example/animals
+
+All commands should work, except `mvn:deploy`
+
+### Performance
+Use `mvn -T 6` to run everything in parallel with 6 cores. The log will look messy. 
+
+### Change version of all artifacts and group
+`mvn versions:set -DnewVersion=2018.08.15`
+
+### Maven Lifecycles and Goals
+Some background info, in case you would like to include scripts and other things between `validate` and `test`.
+
+
+* [Intro to Maven Lifecycle](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html)
+* [Lifecycle Reference](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html#Lifecycle_Reference)
+
+Note that we are using a [super pom](https://github.com/dbpedia/databus-maven-plugin/blob/master/super-pom/pom.xml), which deactivates all software compilers:
+
+```
+<parent>
+        <groupId>org.dbpedia.databus</groupId>
+        <artifactId>super-pom</artifactId>
+        <version>1.3-SNAPSHOT</version>
+</parent>
+
+ <!-- currently still needed to find the super-pom, once the super-pom is in maven central,
+    this can be removed as well -->
+    <repositories>
+        <repository>
+            <id>archiva.internal</id>
+            <name>Internal Release Repository</name>
+            <url>http://databus.dbpedia.org:8081/repository/internal</url>
+        </repository>
+        <repository>
+            <id>archiva.snapshots</id>
+            <name>Internal Snapshot Repository</name>
+            <url>http://databus.dbpedia.org:8081/repository/snapshots</url>
+            <snapshots>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+```
+
+
+### How to make a release 
 
 Once the project is configured properly releases are easy to generate and update by typing: 
 
@@ -330,21 +567,24 @@ mvn deploy
 ```
 
 Deploy is the last phase in the maven lifecycle and is the same as running:
+
 ```
 mvn validate test prepare-package package deploy 
 ```
 
-## Running individuals goals
+### Running individuals goals
+
 
 ```
 # deleting any previously generated metadata
 mvn clean 
 
-# validate setup of private key/webid
+# validate setup of private key/webid and some values
 mvn databus:validate
 
-# validate syntax of rdf data, generated parselogs in target/databus/parselogs
-# Note: this is a resource intensive step. It can be skipped (-DskipTests=true)
+# analyses the file 
+# potential for feature extensions, such as [SHACL](https://www.w3.org/TR/shacl/) integration, or validating other formats XML-DTD)
+# we are open for suggestions and contributions
 mvn databus:test-data
 
 # generate metadata in target/databus/dataid
@@ -354,18 +594,15 @@ mvn databus:metadata
 # copies data from src, metadata and parselogs from data
 mvn databus:package-export
 
-# submit/upload the generated metadata to the databus metadata repository
+# upload the generated metadata to the databus metadata repository
 mvn databus:deploy
 ```
-## Change version of the whole bundle
-`mvn versions:set -DnewVersion=2018.08.15`
 
 
+### Run the example
+There are working examples in the example folder, which you can copy and adapt.
+`mvn deploy` will not work (no account).
 
-
-
-## Run the example
-There are working examples in the example folder, which you can copy and adapt
 
 ```
 # clone the repository
@@ -380,6 +617,12 @@ mvn databus:validate databus:test-data databus:metadata databus:package-export
 
 ```
 
+## Additional notes
+
+TODO: `deploy` does a Multipart post:
+* dataid.ttl
+* signature of dataid.ttl 
+* additional parameters
 
 
 

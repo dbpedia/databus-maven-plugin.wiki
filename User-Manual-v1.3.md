@@ -11,6 +11,9 @@ Databus is a Digital Factory Platform and transforms data pipelines into data ne
 * repeatable: data is uploaded using a modified software methodology from Maven and Maven Central; loading can be configured like a data dependency, so your software will not break
 * transparent: publishers sign their metadata, no license unclarity, provenance on dataset-version-level
 
+<img src="https://raw.githubusercontent.com/wiki/dbpedia/databus-maven-plugin/databus_learning_curve.png">
+
+
 ## Open Data Incentives (Cost-Benefit Ratio)
 As a publisher of open data, you receive free goodies in return:
 

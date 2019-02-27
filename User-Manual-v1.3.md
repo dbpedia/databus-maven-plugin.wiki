@@ -257,13 +257,13 @@ Option 1 (recommended):
 Option 2: 
 
 * add the parameter to the parent pom.xml:
+
 ```
 <databus.pkcs12File>${user.home}/.m2/certificate_generic.pfx</databus.pkcs12File>
 ```
+
 * The plugin will ask you to enter the password, when you run it
 * Note that you can remove the password from the .pfx file, if it is in a secure location
-
-
 
 
 ### Directory setup
@@ -313,6 +313,7 @@ Three artifacts with one version each:
 
 #### Files & folders
 Per default 
+
 ```
 ${groupId}/ 
 +-- pom.xml (parent pom with common metadata and current ${version}, all artifactids are listed as `<modules>` )

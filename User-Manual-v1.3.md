@@ -517,9 +517,11 @@ for `mvn package` or `mvn databus:package-export`
 
 for `mvn deploy` or `mvn databus:deploy`
 
-* databus.deployRepoURL, defaultValue = "https://databus.dbpedia.org/repo" (The official Databus)
+* databus.deployRepoURL, defaultValue = "https://databus.dbpedia.org/repo" (The official Databus), testrepo at 
 
-Testrepo at `<databus.deployRepoURL>https://databus.dbpedia.org/testrepo</<databus.deployRepoURL>`
+```
+<databus.deployRepoURL>https://databus.dbpedia.org/testrepo</<databus.deployRepoURL>
+```
 
 ## Usage 
 

@@ -397,7 +397,7 @@ Example snippet from `pom.xml` from [Mappings](https://github.com/dbpedia/databu
         <databus.maintainer>https://termilion.github.io/webid.ttl#this</databus.maintainer>
         <databus.license>http://purl.oclc.org/NET/rdflicense/cc-by3.0</databus.license>
         <databus.documentation><![CDATA[
-documentation footer to be added at the end of dataset descriptions, left out here, quite long
+documentation added to dataset using dataid:groupdocu 
      ]]></databus.documentation>
     </properties>
 
@@ -484,15 +484,19 @@ Pick one from here: http://rdflicense.appspot.com/
 Or link your own license. 
 
 ### databus.documentation>
-A `<![CDATA[    ]]>` field with markdown, which will be added to the end of all `${artifactId}.md`
+UNSTABLE, will change, see [Issue 84](https://github.com/dbpedia/databus-maven-plugin/issues/84)
+A `<![CDATA[    ]]>` field with markdown, which will be added to Dataset as dataid:groupdocu
 
 #### Documentation build process: 
 `${artifactId}.md` documents the artifact
 
 * first line will be used as rdfs:label
+  * Style: It is discouraged to use words like "dataset", which is the `rdf:type` already or $groupId, which is context. It is good to be specific about the 'From Where?', 'How?', 'What?', especially for ETL processes, example: 
+  * 'Literals extracted with mappings'
+  * 'Wikipedia page title as rdfs:label'  
 * second line as `rdfs:comment`
 * rest as `dct:description`
-* `<databus.documentation>` will be appended at the end of the `${artifactId}.md` file and therefore goes into dct:description
+* `<databus.documentation>` will be kept separate in dataid:groupdocu
 
 
 ### Addtional parameters (used to overwrite defaults)

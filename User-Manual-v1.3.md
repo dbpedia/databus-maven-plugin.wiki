@@ -491,9 +491,10 @@ A `<![CDATA[    ]]>` field with markdown, which will be added to Dataset as data
 `${artifactId}.md` documents the artifact
 
 * first line will be used as rdfs:label
-  * Style: It is discouraged to use words like "dataset", which is the `rdf:type` already or $groupId or 'publisher name', which is context. It is good to be specific about the 'From Where?', 'How?', 'What?', especially for ETL processes, example: 
-  * 'Literals extracted with mappings' instead of 'DBpedia dataset with ...'
-  * 'Wikipedia page title as rdfs:label'  
+  * Style guide: It is disadvantageous to use words like "dataset", which is the `rdf:type` already or $groupId or $publisherName, which is context. It is good to be specific about the 'From Where?', 'How?', 'What?', especially for ETL processes, examples: 
+    * '# Literals extracted with mappings' instead of 'DBpedia dataset with ...'
+    * '# Wikipedia page title as rdfs:label'  
+  * Note: this is not strict, as sometimes it is unavoidable to use $groupid or $publisherName
 * second line as `rdfs:comment`
 * rest as `dct:description`
 * `<databus.documentation>` will be kept separate in dataid:groupdocu

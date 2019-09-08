@@ -1,34 +1,25 @@
-
-
-
 # About
-**NOTE** We are still BETA-testing. We used the databus-maven-plugin version 1.3-SNAPSHOT for ourselves to publish lots of files on the Databus and are now asking friends & family to beta-test. We do not expect breaking changes. After this we will push version 1.3 to Maven Central. Version 1.3 is the first stable version of the Maven Databus Plugin usable to publish your datasets on the Databus in the same way as DBpedia. 
+Development of the plugin started with the idea to load data into software as data dependencies, in a similar manner that Maven can load software dependencies automatically via Maven Central and Archiva. Initially, we started with this plugin and implemented all features here. Now the [Databus Website](http://databus.dbpedia.org) exists and the concept of [Databus Mods](http://dev.dbpedia.org/Databus_Mods) as well as the [Databus Client](http://dev.dbpedia.org/Databus_Client). Therefore we are slimming down this plugin in the following manner:
+
+* `dataid.ttl` stays stable as an interface. If the Databus Maven Plugin is thinner, it is easier to implement in other programming languages.
+* file statistics will be calculated by Mods, see [Databus Download](http://dev.dbpedia.org/Download_Data) for a detailed `dataid.ttl` description (also how to query it) and a list of planned changes, as they might break queries. 
+* Mods also take the role of validating and testing files
+* A lot of format interoperability and conversions issues are now covered via the [Download Client](http://dev.dbpedia.org/Databus_Client)
+* License of the client might become more permissive soon -> Apache
+
+## Security notice
+* We are currently still using [WebID](https://github.com/dbpedia/webid) accounts with private keys for file and DataID signing. 
+* The main problem we are facing is that via the Databus we are trying to automate all processes on servers with cronjobs. Therefore, they require either private keys with no passwords or to add the password to a config file. All of our servers are shared between multiple root developers, so honestly all of the Databus developers have access to all other private keys and accounts. We are investigating how to manage signatures either client-side via browser certificate, or by integrating them into our https://www.keycloak.org/ server, which we also use for https://forum.dbpedia.org
+* as a take-away message: yes, WebID is secure, if the space where you host the `.ttl` is secure and if you have good local security and are the only root admin or trust all other admins. 
+
+
 
 # Introduction
 
-Databus is a Digital Factory Platform and transforms data pipelines into data networks. The databus-maven-plugin is the current CLI to generate metadata about datasets and then upload this metadata, so that anybody can query, download, derive and build applications with this data. It follows a strict Knowledge Engineering methodology, so in comparison to BigData, Data Science and any Git-for-data, we implemented well-engineered processes that are repeatable, transparent and have a favourable cost-benefit ratio: 
+Databus is a Digital Factory Platform and transforms data pipelines into data networks. The databus-maven-plugin is the current CLI to generate metadata about datasets and then upload this metadata, so that anybody can query, download, derive and build applications with this data via the [Databus](http://dev.dbpedia.org/Databus). It follows a strict Knowledge Engineering methodology, so in comparison to BigData, Data Science and any Git-for-data, we implemented well-engineered processes that are repeatable, transparent and have a favourable cost-benefit ratio: 
 
 * repeatable: data is uploaded using a modified software methodology from Maven and Maven Central; loading can be configured like a data dependency, so your software will not break
-* transparent: publishers sign their metadata, no license unclarity, provenance on dataset-version-level
-
-
-
-## Open Data Incentives (Cost-Benefit Ratio)
-As a publisher of open data, you receive free goodies in return:
-
-* (working) better visibility: make databus.dbpedia.org your home and include widgets on your data landing page that autoupdate with your new releases
-* (working) persistent stable dataset identifiers like purl.org or w3id.org 
-* (working) full **factory automation**: you and others can programmatically discover and download data
-* (working, but not in website-UI): free dockers for applications and databases, upload JSON or RDF and mix with other data in a collection, then get a MongoDB Docker or a graph database Docker to deploy locally
-* (working, but not shown in website UI) derivatives: track any derivatives made from your data, wait a while, then pick the raisins to reintegrate or collaborate
-* (in progress) describe: several external tools like LOD Cloud, LODVader, LODLaundromat can add annotation layers to your data, so you receive extra metadata
-* (envisioned) mods: other users can supply mods. Mods are web services or tools for conversion and enrichment, e.g. upload your tsv, download as RDF or upload your RDF and download links
-* (in progress) contribute your data to DBpedia, e.g. backlinks, compare your data, hosting, etc., full provenance is given. 
-
-## Commercialisation (Cost-Benefit Ratio)
-* (working) Grow the userbase for your tools and services via freemium models. Supply demos and open-source versions for users to load their data and test it
-* (working) Upload a partial dataset as a marketing demo and either charge for the whole or for a service (live updated or highly available). 
-* (Envisioned) Build paid mods, mappings and services
+* transparent: uploaders sign their metadata, no license unclarity, provenance on dataset-version-level
 
 # Overview
 
@@ -45,12 +36,11 @@ As a publisher of open data, you receive free goodies in return:
 1. **Do I need to download and compile code?** No! All the code is precompiled, installing maven and configuring the pom.xml is enough. Maven is a build automation tool, downloading all the code, so it can be executed. 
 1. **Do I need to learn Maven?** - No, we wrote a plugin that should automate most of the things, Maven is an automation build tool with very good CLI and Config Options. You will need to define properties in an XML file and run `mvn` with options on CLI like it were any other software that you configure and then execute.
 2. **I encountered a problem / I am stuck** - There is a troubleshooting guide at the end of the [README](https://github.com/dbpedia/databus-maven-plugin#troubleshooting), if you think it is a technical problem, please use the [issue tracker](https://github.com/dbpedia/databus-maven-plugin/issues). 
-2. **Does your tool have feature XY?** - Not yet, but it is open source and AGPL, so we can integrate your work easily. Some features might be DCAT-AP mapping, additional DataId properties, additional format validation, more ways to upload to your own server, i.e. alternatives to the `packageDirectory` parameter (WebDav, push to CKAN, rsync, dropbox etc.) 
-3. **How do I join the development team?** - The [README](https://github.com/dbpedia/databus-maven-plugin) contains a slack channel and tons of technical information.
+3. **How do I join the development team?** - via the [DBpedia Forum](http://forum.dbpedia.org) or [Slack](https://dbpedia-slack.herokuapp.com/)
 4. **Is it possible to write my own client in haskell or python?** - The upload to databus is a HTTP Multipart POST with three parameters and simple. The main work is to generate all the metadata correctly. We are working on a SHACL spec for the dataid file, which can aid in validating third-party client produced metadata. 
-4. **How is all that data hosted?** The Databus SPARQL API indexes the generated metadata only, which is quite small (~100kb). The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
+4. **How is all that data hosted?** The Databus SPARQL API indexes the generated metadata only, which is quite small (~20 triples per file). The data itself must be hosted on the publisher side. Note that file hosting is very cheap in comparison to keeping Linked Data, a REST-API or a live database running and static file publication is less susceptible to [Link Rot](https://en.wikipedia.org/wiki/Link_rot)
 5. **Is it secure?** Below is a section on security. If questions remain, please create an issue. 
-6. **Is it for open data only?** No! It creates incentives for publishing open data, as you can follow the `derive` and `describe` links and deploy tons of applications automatically. However, you can put a  password in front of your data and charge for access as well. 
+6. **Is it for open data only?** No, it creates incentives for publishing open data, as you can follow the `derive` and `describe` links and deploy tons of applications automatically. However, you can put a password in front of your data and charge for access as well. 
 7. **Can I deploy it in my organisation?** Yes, we offer support to deploy the Databus server and the maven plugin inside your org with the data and metadata not leaving your premises.  
 
 # Databus Operations (a high-level explanation)
@@ -60,38 +50,24 @@ The Databus solves fundamental problems of data management processes in a decent
 * **derive** build applications, AI or transformations  
 * **release** the data again using this maven plugin
 
-
-The best example is DBpedia itself, where we **load** the [Wikimedia dumps](https://dumps.wikimedia.org/), **derive** RDF with the [extraction framework]( https://github.com/dbpedia/extraction-framework/) and **release** the data on [our server](http://downloads.dbpedia.org/repo/lts/) and metadata [on the databus](http://databus.dbpedia.org/dbpedia)
-
-So we are in a situation, where data [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom) other data, but this other data comes from another node in the network, either an organisation or on a smaller level an individual, i.e. a co-worker. 
+The best example is DBpedia itself, where we **load** the [Wikimedia dumps](https://dumps.wikimedia.org/), **derive** RDF with the [extraction framework]( https://github.com/dbpedia/extraction-framework/) and **release** the data on [our server](http://downloads.dbpedia.org/repo/lts/) and metadata [on the databus](http://databus.dbpedia.org/dbpedia). Other users repeat this procedure. 
 
 ## Operation Load
-The website [https://databus.dbpedia.org](https://databus.dbpedia.org) aggregates all metadata in a [SPARQL API](https://databus.dbpedia.org/repo/sparql).
-Metadata means documentation, structure and download links to the files of each dataset. For each dataset, the website displays a SPARQL query to query the download links for loading. SPARQL queries can be combined via `Union` to define exactly the data that is used in the application or derive step. 
-The Databus is a closed system per design, a Semantic Web in a bottle. Ideally the original data is also loaded on the databus to have clear provenance mechanisms. If data comes e.g. from a non-databus database or a sensor or is manually collected, we advise releasing some of the sources on the databus.  
+* read how to [download data](http://dev.dbpedia.org/Download_Data)
 
 ## Operation Derive
-Derive is a generic operation creating a derivative dataset of the loaded datasets. This can be conversion, filtering, extraction, textmining, enrichment, statistics, generating a machine learning model, fix errors, etc. The derivation can also be a simple copy under another authority, which is called re-release. Certain file operations are considered isomorphic and do not fall under `derive` and should be handled by the downloading client, examples are `tsv<->csv`, `turtle<->ntriples<->RDF-XML`, recompression `gz<->bzip2`. 
+* see [Databus Derive Plugin](http://dev.dbpedia.org/Databus_Derive_Maven_Integration)
+* see [Databus Client](http://dev.dbpedia.org/Databus_Client)
 
 ## Operation Describe
-We provide an additional operation that works in the same way as derive, but has another purpose. Describe produces data that serves to describe other data. The core databus system is concerned with the form of files, i.e. their authority, version and structure. Content is not analysed. Users of the databus can add another metadata layer over all databus files to provide better retrieval of files. 
+* see [Databus Mods](http://dev.dbpedia.org/Databus_Mods) 
 
 ## Operation Release (Package & Deploy)
 The main purpose of the Databus Maven Plugin. Data has been loaded and processed locally and is now available in files again. These files are made accessible on the web (`package`) and automatically retrievable by Databus metadata (`deploy`). 
 
-## Upstream commits
-Unlike Git the databus does not (yet) support upstream commits. The main reason, why it doesn't support it, is that data is fundamentally different from the current things managed in Git. For software it would be strange to say that the python port of a Java application is a fork. For data a CSV to JSON or RDF conversion is the usual process. Furthermore, there are scalability issues on merge. While code can be merged in a relative proportional time, merging large datasets is infeasible. Note that ontologies and schemata like SHACL or DTD are very well manageable in Git, but should also be released additionally on the Databus.  
-**So instead of upstream commits, we would like to stress the importance of [prov:wasDerivedFrom](https://www.w3.org/TR/prov-o/#wasDerivedFrom)**
-People and organisations will publish their metadata into the Databus SPARQL API and one important aspect they would like to know is **Who did something with my data?**. This question can be easily answered, if provenance is given, which is the **current form of committing upstream**. This way the original data source will be notified of derivative work and can take action to integrate. 
-
-
-
 ## Dataset Structure
 Databus uses a mix of several concepts that have proven successful:
-
 * Maven's `group`, `artifact`, `version` structure, compare [this library](https://mvnrepository.com/artifact/org.apache.commons/commons-compress) with [this dataset](https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased)
-* prepended by `publisher`, compare http://github.com/dbpedia/ with https://databus.dbpedia.org/dbpedia/ as it is much more important who exactly published the data.
-* purl.org: URIs and servers break. Currently we allow to overwrite existing release metadata, thus adjusting the download links. URIs like https://databus.dbpedia.org/dbpedia/mappings/geo-coordinates-mappingbased/2018.12.01 will stay stable no matter how much underlying files are moved around.
 
 
 ## Authentication and Security 
@@ -99,9 +75,10 @@ The Maven Plugin uses client certificate (.X509) authentication to establish HTT
 
 Publishers are required to keep their own private key/.X509 bundle, which they use to:
 1. Sign the data files
-2. Sign the metadata file
+2. Sign the `dataid.ttl` metadata file
 3. establish the HTTPS connection
-4. log into databus.dbpedia.org (not implemented yet)
+4. Account check: https://github.com/dbpedia/accounts
+5. POST 1 and 2
 
 **Private keys are like passwords. The publisher is responsible for due diligence (don't loose, don't share)**
 
@@ -125,10 +102,6 @@ SELECT DISTINCT ?file ?publisher ?publickey ?signature WHERE {
         ?distribution dataid:signature ?signature . 
 }
 ```
-### So how secure is it, really?
-The correct answer is: As secure as data publishers make it. The Databus fits very well into existing web structure and therefore all security methods that are available can be applied. The main purpose of the Databus is to make discovery very easy and allow methods for verification. 
-
-We recommend using at least `https` to publish files on the server, so the connection is secure. If files are not supposed to be open data, (Basic HTTP Authentication)[https://en.wikipedia.org/wiki/Basic_access_authentication] or access tokens can be applied, we are working on a payment gateway in 2019. If the Databus is deployed inside an organisation, external access can be blocked.
 
 
 # Implementing the methodology - A practical guide
@@ -217,7 +190,7 @@ However, these mappings and tools will be provided by third parties and should n
 # Technical Manual
 ## Setup
 
-* Step 1: fulfil the prerequisites
+* Step 1: fulfill the prerequisites
 * Step 2: create a parent pom.xml (best by copying [this example](https://github.com/dbpedia/databus-maven-plugin/tree/master/dbpedia/mappings)
 * Step 3: create artifact folders, artifact pom.xml and the .md documentation files (again see the example)
 * Step 4: rename your files and copy them into the version folders of each artifact
@@ -506,7 +479,6 @@ A `<![CDATA[    ]]>` field with markdown, which will be added to the end of all 
 
 for `mvn test` or `mvn databus:test-data`
 
-* (_unstable, planned for 1.4_) databus.test.parseRDF, defaultValue = "false" (parses all RDF files, errors in parselogs)
 * databus.test.allVersions, defaultValue = "false" (tests and compares all versions, version discovery is a bit hacked as it tries to guess versions based on the folder names)
 * databus.test.detailed, defaultValue = "false" (tests more)
 * databus.test.strict, defaultValue = "false" (fail on warning)
@@ -583,7 +555,7 @@ mvn deploy
 Deploy is the last phase in the maven lifecycle and is the same as running:
 
 ```
-mvn validate test prepare-package package deploy 
+mvn validate prepare-package package deploy 
 ```
 
 ### Running individuals goals
@@ -595,11 +567,6 @@ mvn clean
 
 # validate setup of private key/webid and some values
 mvn databus:validate
-
-# analyses the file 
-# potential for feature extensions, such as [SHACL](https://www.w3.org/TR/shacl/) integration, or validating other formats XML-DTD)
-# we are open for suggestions and contributions
-mvn databus:test-data
 
 # generate metadata in target/databus/dataid
 mvn databus:metadata

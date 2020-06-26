@@ -212,7 +212,7 @@ The WebID tutorial is here: https://github.com/dbpedia/webid#webid
 Go to  [Databus Website](https://databus.dbpedia.org) and click [Register](https://databus.dbpedia.org/auth/realms/databus/protocol/openid-connect/registrations?client_id=website&response_type=code&scope=openidemail&redirect_uri=https://databus.dbpedia.org&kc_locale=en) to register for a new account via email or click [Login](https://databus.dbpedia.org/auth/realms/databus/account) and select GitHub to use your existing GitHub account name and credentials for authentication.
 
 #### 4. Link Databus Account to your WebID
-Once you have a verified account, [login to your Databus account](https://databus.dbpedia.org/auth/realms/databus/account) and enter your WebID under `Account` > `WebID URI` field. 
+Once you have a verified account, [login to your Databus account](https://databus.dbpedia.org/auth/realms/databus/account) and enter your WebID under `Account` > `WebID URI` field. Click Save.
 
 ### Security setup
 

@@ -8,7 +8,7 @@ Development of the plugin started with the idea to load data into software as da
 * License of the client might become more permissive soon -> Apache
 
 ## Security notice
-* We are currently still using [WebID](https://github.com/dbpedia/webid) accounts with private keys for file and DataID signing. 
+* We are currently using a combination of [DBpedia Keycloak Single Sign On](https://databus.dbpedia.org/auth/realms/databus/protocol/openid-connect/registrations?client_id=website&response_type=code&scope=openidemail&redirect_uri=https://databus.dbpedia.org&kc_locale=en) for user registration and front end service and [WebID](https://github.com/dbpedia/webid) profiles with private keys for file and DataID signing. 
 * The main problem we are facing is that via the Databus we are trying to automate all processes on servers with cronjobs. Therefore, they require either private keys with no passwords or to add the password to a config file. All of our servers are shared between multiple root developers, so honestly all of the Databus developers have access to all other private keys and accounts. We are investigating how to manage signatures either client-side via browser certificate, or by integrating them into our https://www.keycloak.org/ server, which we also use for https://forum.dbpedia.org
 * as a take-away message: yes, WebID is secure, if the space where you host the `.ttl` is secure and if you have good local security and are the only root admin or trust all other admins. 
 
@@ -77,7 +77,7 @@ Publishers are required to keep their own private key/.X509 bundle, which they u
 1. Sign the data files
 2. Sign the `dataid.ttl` metadata file
 3. establish the HTTPS connection
-4. Account check: https://github.com/dbpedia/accounts
+4. proof the existence of a Databus Account linked to the WebID profile using this key pair (check `curl https://databus.dbpedia.org/system/api/accounts`
 5. POST 1 and 2
 
 **Private keys are like passwords. The publisher is responsible for due diligence (don't loose, don't share)**
@@ -209,8 +209,10 @@ Check with `mvn --version`
 The WebID tutorial is here: https://github.com/dbpedia/webid#webid
 
 #### 3. Create a DBpedia Databus Account
-https://github.com/dbpedia/accounts
+Go to  [Databus Website](https://databus.dbpedia.org) and click [Register](https://databus.dbpedia.org/auth/realms/databus/protocol/openid-connect/registrations?client_id=website&response_type=code&scope=openidemail&redirect_uri=https://databus.dbpedia.org&kc_locale=en) to register for a new account via email or click [Login](https://databus.dbpedia.org/auth/realms/databus/account) and select GitHub to use your existing GitHub account name and credentials for authentication.
 
+#### 4. Link Databus Account to your WebID
+Once you have a verified account, [login to your Databus account](https://databus.dbpedia.org/auth/realms/databus/account) and enter your WebID under `Account` > `WebID URI` field. 
 
 ### Security setup
 

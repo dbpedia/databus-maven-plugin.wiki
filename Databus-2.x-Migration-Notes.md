@@ -1,8 +1,32 @@
 ## POM changes
 * change plugin version snapshot number to 2.0
-* provide API key (needs to go in settings.xml)
+
+* provide API key 
 * add <databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>
 * change publisher name to Databus account URI (need to discuss)
+this can be done on global user level by configuring settings.xml
+```
+<activeProfiles>
+        <activeProfile>dev-deploy</activeProfile>
+    </activeProfiles>
+
+
+    <profiles>
+        <profile>
+            <id>dev-deploy</id>
+            <properties>
+                <databus.apiKey>
+                    [your api key]
+                </databus.apiKey>
+                <databus.deployRepoURL>
+                    https://dev.databus.dbpedia.org/api/publish
+                </databus.deployRepoURL>
+                <databus.publisher>https://dev.databus.dbpedia.org/[your user]#this</databus.publisher>
+            </properties>
+        </profile>
+    </profiles>
+```
+
 * rename `<downloadUrlPath>` to `<absoluteDCATDownloadUrlPath>` and add `<databus.downloadUrlPath>` to have the Dataset ID not in decentralized form (i.e. download URL - e.g. https://vmdbpedia.informatik.uni-leipzig.de/repo/dnkg/raw-exports/dnb/2022.10.13#Dataset ) correct form  with Databus version prefix.
 
 ```

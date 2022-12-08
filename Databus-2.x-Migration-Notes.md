@@ -1,15 +1,15 @@
-## POM configuration changes 1.x-> 2.0.x
-In group POM 
+# POM configuration changes 1.x-> 2.0.x
 
+### In group or artifact POM 
 * change plugin version snapshot number to 2.0
 
+### in settings.xml or in group or artifact POM 
 
-* provide API key 
-* add <databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>
+* provide API key
+* add `<databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>`
 * change publisher name to Databus account URI (need to discuss)
 
-
-this can be done on global user level by configuring settings.xml
+this can be done on global user level by configuring `settings.xml`
 ```
 <activeProfiles>
         <activeProfile>dev-deploy</activeProfile>
@@ -26,7 +26,7 @@ this can be done on global user level by configuring settings.xml
                 <databus.deployRepoURL>
                     https://dev.databus.dbpedia.org/api/publish
                 </databus.deployRepoURL>
-                <databus.publisher>https://dev.databus.dbpedia.org/[your user]#this</databus.publisher>
+                <databus.publisher>https://dev.databus.dbpedia.org/[<<<<<<<<<<youruser>>>>>>>>>>]#this</databus.publisher>
             </properties>
         </profile>
     </profiles>

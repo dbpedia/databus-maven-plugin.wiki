@@ -5,11 +5,11 @@
 
 ### in settings.xml or in group or artifact POM 
 
-* provide API key
-* add `<databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>`
-* change publisher name to Databus account URI (need to discuss)
+* provide API key `databus.apiKey`
+* add `databus.deployRepoURL`
+* change `databus.publisher` to Databus account URI (need to discuss)
 
-this can be done on global user level by configuring `settings.xml`
+this can be done on global or user-level by configuring `settings.xml`
 ```
 <activeProfiles>
         <activeProfile>dev-deploy</activeProfile>

@@ -1,4 +1,6 @@
-## POM configuration changes
+## POM configuration changes 1.x-> 2.0.x
+In group POM 
+
 * change plugin version snapshot number to 2.0
 
 

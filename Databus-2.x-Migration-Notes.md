@@ -6,6 +6,7 @@
 * add <databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>
 * change publisher name to Databus account URI (need to discuss)
 
+
 this can be done on global user level by configuring settings.xml
 ```
 <activeProfiles>

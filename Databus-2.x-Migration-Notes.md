@@ -32,6 +32,25 @@ this can be done on global or user-level by configuring `settings.xml`
     </profiles>
 ```
 
+or in a even more flexible way using a file that indicates on publisher or group or artifact level which profile is to be used
+```
+      <profiles>
+          <profile>
+                <id>dev-databus-dnkg-user</id>
+                <activation>
+                        <file><exists>../_use-account-dev-databus-dnkg_</exists></file>
+                </activation>
+                <properties>
+                        <databus.apiKey>0217f085-121e-4364-aee8-e3002fdbbd1a</databus.apiKey>
+                        <databus.deployRepoURL>https://dev.databus.dbpedia.org/api/publish</databus.deployRepoURL>
+                        <databus.publisher>https://dev.databus.dbpedia.org/dnkg#this</databus.publisher>
+                </properties>
+          </profile>
+      </profiles>
+```
+
+# Legacy need to check seems not necessary anymore
+
 * rename `<downloadUrlPath>` to `<absoluteDCATDownloadUrlPath>` and add `<databus.downloadUrlPath>` to have the Dataset ID not in decentralized form (i.e. download URL - e.g. https://vmdbpedia.informatik.uni-leipzig.de/repo/dnkg/raw-exports/dnb/2022.10.13#Dataset ) correct form  with Databus version prefix.
 
 ```

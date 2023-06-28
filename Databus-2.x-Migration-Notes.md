@@ -4,7 +4,7 @@
 * change plugin version snapshot number to 2.0 `<version>2.0-SNAPSHOT</version>`
 
 ### provide new parameters in settings.xml artifact POM 
-the new 2.1 plugin needs (new) config parameters to be changed that can be either defined in the POM xml or (recommended) via Maven settings.xml
+the new 2.1 plugin needs (new) config parameters to be changed that can be either defined in the POM xml or (recommended) provided as a profile e.g in the settings.xml 
 * provide API key via new field`databus.apiKey`
 * provide Databus Endpoint to use with new field `databus.deployRepoURL`
 * change `databus.publisher` to Databus account URI (need to discuss)
